@@ -10,7 +10,7 @@ A zero-dependency, modular JavaScript utility toolkit for browsers and Node.js c
 
 ```html
 <!-- Minified UMD/IIFE bundle (recommended for <script> tags) -->
-<script src="[https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.min.js](https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.min.js)"></script>
+<script src="https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.min.js"></script>
 <script>
   console.log(Utils.version); // "3.0.0"
   console.log(Utils.text.slugify('Hello World!')); // "hello-world"
@@ -20,14 +20,14 @@ A zero-dependency, modular JavaScript utility toolkit for browsers and Node.js c
 Unminified bundle for debugging:
 
 ```html
-<script src="[https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.js](https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.js)"></script>
+<script src="https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.js"></script>
 ```
 
 ### 2. Browser ES Module (`import`)
 
 ```html
 <script type="module">
-  import Utils, { text, hashing, network } from '[https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.esm.min.js](https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.esm.min.js)';
+  import { text, hashing } from 'https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.esm.min.js';
 
   console.log(text.camelCase('hello-world')); // "helloWorld"
   console.log(await hashing.sha256('hello'));
@@ -130,6 +130,9 @@ encode.jwtDecode('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.sig');
 // { header: { alg: "HS256" }, payload: { sub: "123" }, signature: "sig" }
 
 encode.jsonSafeParse('{bad json}', {});      // {}
+
+const circularObj = { name: 'node' };
+circularObj.self = circularObj;
 encode.jsonSafeStringify(circularObj);       // replaces cycles with "[Circular]"
 ```
 
@@ -246,13 +249,13 @@ network.httpStatus.isRetryable(503);      // true
 network.httpStatus.getCategory(201);      // "success"
 
 // URL helpers
-network.url.join('[https://api.example.com/](https://api.example.com/)', '/v1/', 'users');
-// "[https://api.example.com/v1/users](https://api.example.com/v1/users)"
+network.url.join('https://api.example.com/', '/v1/', 'users');
+// "https://api.example.com/v1/users"
 network.url.setParams('/search?q=old', { q: 'new', page: 2 });
 // "/search?q=new&page=2"
 
 // Fluent FetchBuilder
-const user = await network.fetchBuilder('[https://api.example.com/users](https://api.example.com/users)')
+const user = await network.fetchBuilder('https://api.example.com/users')
   .post()
   .auth('my-jwt-token')
   .query({ notify: true })
@@ -263,7 +266,7 @@ const user = await network.fetchBuilder('[https://api.example.com/users](https:/
 
 // Reusable HTTP client with hooks
 const api = network.createHttpClient({
-  baseURL: '[https://api.example.com](https://api.example.com)',
+  baseURL: 'https://api.example.com',
   timeout: 5000,
   retries: 2,
 });
@@ -456,7 +459,7 @@ math.lerp(0, 50, 0.25);                   // 12.5
 math.remap(5, 0, 10, 0, 100);             // 50
 math.mean([10, 20, 30]);                  // 20
 math.median([1, 3, 9, 100]);              // 6
-math.percentile([10, 20, 30, 40, 50], 90);// 46
+math.percentile([10, 20, 30, 40, 50], 90); // 46
 math.stdDev([2, 4, 4, 4, 5, 5, 7, 9]);    // 2
 math.gcd(48, 18);                         // 6
 math.isPrime(97);                         // true
@@ -470,7 +473,7 @@ Prebuilt validation patterns, safe escaping, global group extraction, and reusab
 const { regex } = Utils;
 
 regex.isEmail('dev@example.com');         // true
-regex.isUrl('[https://example.com/a](https://example.com/a)');     // true
+regex.isUrl('https://example.com/a');     // true
 regex.isSemver('3.0.0');                  // true
 regex.extractAll('a1 b22 c333', /\d+/g);  // ["1", "22", "333"]
 regex.extractGroups('v1.2 v3.4', /v(?<maj>\d+)\.(?<min>\d+)/g);
@@ -484,7 +487,7 @@ Secure iframe creation, loading promises, structured `postMessage` events, bidir
 const { iframe } = Utils;
 
 const frame = await iframe.inject(document.body, {
-  srcdoc: '<script>window.addEventListener("message", e => console.log(e.data));</script>',
+  srcdoc: '<script>window.addEventListener("message", e => console.log(e.data));<\/script>',
   sandbox: ['allow-scripts'],
 });
 
@@ -511,7 +514,7 @@ npx serve -l 8080 .
 # or: python3 -m http.server 8080
 ```
 
-Then open `http://localhost:8080/test.html` in your browser (or visit your GitHub Pages URL).
+Then open `http://localhost:8080/test.html` in your browser.
 
 ---
 
@@ -549,7 +552,7 @@ async function verify(label, mod) {
   assert.equal(U.text.slugify('Hello World!'), 'hello-world');
   assert.equal(U.math.clamp(15, 0, 10), 10);
   assert.deepEqual(U.collection.unique([1, 2, 2, 3]), [1, 2, 3]);
-  assert.equal(U.network.url.join('[https://a.test](https://a.test)', '/v1/', 'ok'), '[https://a.test/v1/ok](https://a.test/v1/ok)');
+  assert.equal(U.network.url.join('https://a.test', '/v1/', 'ok'), 'https://a.test/v1/ok');
 
   const digest = await U.hashing.sha256('test');
   assert.equal(digest.length, 64);
@@ -569,9 +572,9 @@ await verify('dist/main.esm.min.js (ESM)', await import('./dist/main.esm.min.js'
 
 After pushing new builds to `main`, purge the jsDelivr CDN cache:
 
-- `https://purge.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.js`
-- `https://purge.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.min.js`
-- `https://purge.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.esm.min.js`
+- https://purge.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.js
+- https://purge.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.min.js
+- https://purge.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.esm.min.js
 
 ---
 
