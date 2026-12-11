@@ -1,0 +1,11 @@
+{
+  "name": "@cqmbo1/utils",
+  "version": "3.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  }
+}
