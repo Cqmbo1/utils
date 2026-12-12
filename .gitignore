@@ -1,0 +1,5 @@
+node_modules/
+smoke-test.html
+smoke-test.mjs
+npm-debug.log*
+.DS_Store

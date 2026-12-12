@@ -1,0 +1,12 @@
+{
+  "name": "@cqmbo1/utils",
+  "version": "3.0.0",
+  "main": "dist/main.js",
+  "module": "dist/main.esm.min.js",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  }
+}

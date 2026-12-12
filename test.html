@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utils v3.0.0 — Interactive Playground & Test Suite</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162033;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --pass: #22c55e;
+      --fail: #ef4444;
+      --warn: #f59e0b;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .header-row {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #0c4a6e;
+      color: #bae6fd;
+      border: 1px solid #0284c7;
+    }
+    .badge.pass { background: #14532d; color: #bbf7d0; border-color: #16a34a; }
+    .badge.fail { background: #7f1d1d; color: #fecaca; border-color: #dc2626; }
+    .badge.warn { background: #78350f; color: #fde68a; border-color: #d97706; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="search"], textarea, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-family: var(--mono);
+    }
+
+    input[type="text"]:focus, input[type="search"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+
+    button:hover {
+      background: #27364f;
+      border-color: var(--accent);
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    button.danger {
+      border-color: #991b1b;
+      color: #fca5a5;
+    }
+    button.danger:hover { background: #450a0a; border-color: var(--fail); }
+
+    .layout {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .console-panel { position: static !important; max-height: 420px; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card.hidden { display: none; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: #f8fafc;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .field-row input, .field-row textarea {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .sandbox-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      min-height: 44px;
+      font-size: 0.82rem;
+    }
+
+    .console-panel {
+      position: sticky;
+      top: 76px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 96px);
+      overflow: hidden;
+    }
+
+    .console-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    #log {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-entry {
+      border-left: 3px solid var(--accent);
+      padding: 6px 8px;
+      background: rgba(30, 41, 59, 0.55);
+      border-radius: 0 6px 6px 0;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .log-entry.pass { border-left-color: var(--pass); }
+    .log-entry.fail { border-left-color: var(--fail); background: rgba(127, 29, 29, 0.28); }
+    .log-entry.warn { border-left-color: var(--warn); }
+
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .demo-chip {
+      display: inline-block;
+      padding: 3px 8px;
+      margin: 2px;
+      border-radius: 4px;
+      background: #1e3a8a;
+      color: #dbeafe;
+      cursor: pointer;
+    }
+
+    .demo-highlight {
+      outline: 2px solid var(--accent);
+      background: #0c4a6e !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div class="brand">
+        <h1>Utils Interactive Playground</h1>
+        <span id="version-badge" class="badge">Loading...</span>
+        <span id="score-badge" class="badge">0 passed / 0 failed</span>
+      </div>
+      <div class="controls">
+        <input id="filter-input" type="search" placeholder="Filter modules..." aria-label="Filter modules" />
+        <button id="btn-run-all" class="primary">Run All Tests</button>
+        <button id="btn-test-esm">Test ESM Build</button>
+        <button id="btn-clear-log">Clear Log</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="grid" id="cards-grid">
+
+      <!-- 1. Bundle & Config -->
+      <article class="card" data-module="config bundle meta">
+        <div class="card-header">
+          <h2>1. Bundle &amp; Config</h2>
+          <span class="badge">CONFIG</span>
+        </div>
+        <p class="card-desc">Inspect top-level exports, global bundle state, and runtime configuration hooks.</p>
+        <div class="btn-group">
+          <button data-action="meta:exports">List Exports</button>
+          <button data-action="meta:config">Test CONFIG / updateConfig</button>
+          <button data-action="meta:esm">Dynamic Import ESM</button>
+        </div>
+      </article>
+
+      <!-- 2. Text -->
+      <article class="card" data-module="text string case slug html template">
+        <div class="card-header">
+          <h2>2. Text</h2>
+          <span class="badge">Utils.text</span>
+        </div>
+        <p class="card-desc">Case conversions, slugify, HTML escaping, templates, Levenshtein similarity, masking.</p>
+        <div class="field-row">
+          <input id="text-input" type="text" value="Hello World — Café 2026!" aria-label="Text input" />
+        </div>
+        <div class="btn-group">
+          <button data-action="text:cases">All Cases</button>
+          <button data-action="text:slugify">slugify</button>
+          <button data-action="text:truncate">truncate</button>
+          <button data-action="text:html">escape / stripHtml</button>
+          <button data-action="text:template">template</button>
+          <button data-action="text:fuzzy">levenshtein / similarity</button>
+          <button data-action="text:mask">mask &amp; randomString</button>
+          <button data-action="text:indent">indent / dedent</button>
+        </div>
+      </article>
+
+      <!-- 3. Encode -->
+      <article class="card" data-module="encode base64 hex utf8 jwt json url query">
+        <div class="card-header">
+          <h2>3. Encode</h2>
+          <span class="badge">Utils.encode</span>
+        </div>
+        <p class="card-desc">UTF-8, Base64/Base64URL, Hex, Query strings, JWT decoding, and circular-safe JSON.</p>
+        <div class="field-row">
+          <input id="encode-input" type="text" value="Hello Utils v3 🚀" aria-label="Encode input" />
+        </div>
+        <div class="btn-group">
+          <button data-action="encode:base64">Base64 Round-Trip</button>
+          <button data-action="encode:base64url">Base64URL Round-Trip</button>
+          <button data-action="encode:hex">Hex Round-Trip</button>
+          <button data-action="encode:utf8">UTF-8 Bytes</button>
+          <button data-action="encode:query">Query Encode/Decode</button>
+          <button data-action="encode:jwt">jwtDecode</button>
+          <button data-action="encode:json">jsonSafeParse / Stringify</button>
+        </div>
+      </article>
+
+      <!-- 4. Crypto & Hashing -->
+      <article class="card" data-module="crypto hashing sha256 sha512 hmac aes encrypt decrypt uuid">
+        <div class="card-header">
+          <h2>4. Crypto &amp; Hashing</h2>
+          <span class="badge">Utils.crypto / hashing</span>
+        </div>
+        <p class="card-desc">AES-256-GCM encryption, SHA-256/512, HMAC, verify/compare, UUID &amp; CSPRNG.</p>
+        <div class="field-row">
+          <input id="crypto-msg" type="text" value="Top secret payload" placeholder="Message" />
+          <input id="crypto-pass" type="text" value="pass123" placeholder="Password / Key" />
+        </div>
+        <div class="btn-group">
+          <button data-action="crypto:aes">AES Encrypt &amp; Decrypt</button>
+          <button data-action="hashing:sha256">SHA-256 &amp; verify</button>
+          <button data-action="hashing:sha512">SHA-512</button>
+          <button data-action="hashing:hmac">HMAC</button>
+          <button data-action="crypto:random">uuid / randomId / randomNumber</button>
+        </div>
+      </article>
+
+      <!-- 5. Time -->
+      <article class="card" data-module="time date format duration relative stopwatch">
+        <div class="card-header">
+          <h2>5. Time</h2>
+          <span class="badge">Utils.time</span>
+        </div>
+        <p class="card-desc">Date formatting, arithmetic, relative time, duration parser, and stopwatch.</p>
+        <div class="btn-group">
+          <button data-action="time:format">format &amp; iso</button>
+          <button data-action="time:math">add / subtract / diff</button>
+          <button data-action="time:bounds">startOf / endOf / isBetween</button>
+          <button data-action="time:relative">relative / timeAgo</button>
+          <button data-action="time:duration">parseDuration / formatDuration</button>
+          <button data-action="time:sw-lap">Stopwatch Lap</button>
+          <button data-action="time:sw-reset">Stopwatch Reset</button>
+        </div>
+      </article>
+
+      <!-- 6. Math -->
+      <article class="card" data-module="math clamp lerp stats percentile prime gcd">
+        <div class="card-header">
+          <h2>6. Math</h2>
+          <span class="badge">Utils.math</span>
+        </div>
+        <p class="card-desc">Interpolation, clamping, descriptive statistics, percentiles, primes, and geometry.</p>
+        <div class="btn-group">
+          <button data-action="math:interp">clamp / lerp / remap</button>
+          <button data-action="math:stats">sum / mean / median / stdDev / percentile</button>
+          <button data-action="math:numtheory">gcd / lcm / factorial / isPrime</button>
+          <button data-action="math:geom">degToRad / distance / round</button>
+        </div>
+      </article>
+
+      <!-- 7. Regex -->
+      <article class="card" data-module="regex patterns validate email url semver extract">
+        <div class="card-header">
+          <h2>7. Regex</h2>
+          <span class="badge">Utils.regex</span>
+        </div>
+        <p class="card-desc">Built-in validators, safe escaping, global match/group extraction, and matchers.</p>
+        <div class="field-row">
+          <input id="regex-input" type="text" value="dev@example.com" aria-label="Regex test value" />
+        </div>
+        <div class="btn-group">
+          <button data-action="regex:validate">Validate Input</button>
+          <button data-action="regex:presets">Test All Validators</button>
+          <button data-action="regex:extract">extractAll / extractGroups</button>
+          <button data-action="regex:matcher">createMatcher &amp; replaceAll</button>
+        </div>
+      </article>
+
+      <!-- 8. Collection -->
+      <article class="card" data-module="collection array object clone merge path pick omit">
+        <div class="card-header">
+          <h2>8. Collection</h2>
+          <span class="badge">Utils.collection</span>
+        </div>
+        <p class="card-desc">Array helpers, deep clone/merge/equal, nested dot paths, pick and omit.</p>
+        <div class="btn-group">
+          <button data-action="col:arrays">unique / chunk / groupBy / shuffle</button>
+          <button data-action="col:deep">deepClone / deepMerge / deepEqual</button>
+          <button data-action="col:paths">getPath / setPath</button>
+          <button data-action="col:pick">pick / omit</button>
+        </div>
+      </article>
+
+      <!-- 9. Logic -->
+      <article class="card" data-module="logic pipe compose match predicate rule">
+        <div class="card-header">
+          <h2>9. Logic</h2>
+          <span class="badge">Utils.logic</span>
+        </div>
+        <p class="card-desc">Functional pipelines, composition, pattern matching, and predicate combinators.</p>
+        <div class="btn-group">
+          <button data-action="logic:inspect">List Logic Methods</button>
+          <button data-action="logic:pipe">Test pipe / compose</button>
+          <button data-action="logic:match">Test match / predicates</button>
+        </div>
+      </article>
+
+      <!-- 10. Async -->
+      <article class="card" data-module="async sleep debounce throttle retry timeout pool">
+        <div class="card-header">
+          <h2>10. Async</h2>
+          <span class="badge">Utils.async</span>
+        </div>
+        <p class="card-desc">Sleep, debounce, throttle, timeout guards, exponential retry, and concurrency pool.</p>
+        <div class="btn-group">
+          <button data-action="async:sleep">sleep (300ms)</button>
+          <button data-action="async:debounce">Debounce (click fast!)</button>
+          <button data-action="async:throttle">Throttle (click fast!)</button>
+          <button data-action="async:timeout">withTimeout</button>
+          <button data-action="async:retry">retry (flaky task)</button>
+          <button data-action="async:pool">pool (concurrency 2)</button>
+        </div>
+      </article>
+
+      <!-- 11. Network -->
+      <article class="card" data-module="network fetch http url status interceptor mock">
+        <div class="card-header">
+          <h2>11. Network</h2>
+          <span class="badge">Utils.network</span>
+        </div>
+        <p class="card-desc">HTTP status codes, URL builder, FetchBuilder, HttpClient, and fetch interceptor/mocking.</p>
+        <div class="btn-group">
+          <button data-action="net:status">httpStatus Checks</button>
+          <button data-action="net:url">url parse / params / join</button>
+          <button data-action="net:mock">Interceptor + FetchBuilder Mock</button>
+          <button data-action="net:client">createHttpClient + Hooks</button>
+          <button data-action="net:error">HttpError (Mock 404)</button>
+        </div>
+      </article>
+
+      <!-- 12. Files & CSV -->
+      <article class="card" data-module="files csv blob base64 download picker">
+        <div class="card-header">
+          <h2>12. Files &amp; CSV</h2>
+          <span class="badge">Utils.files</span>
+        </div>
+        <p class="card-desc">CSV parser/serializer, Blob/Base64/DataURL conversion, downloads, and native file picker.</p>
+        <div class="btn-group">
+          <button data-action="files:csv">parseCsv &amp; toCsv</button>
+          <button data-action="files:blob">Blob / Base64 / DataURL</button>
+          <button data-action="files:meta">formatBytes / ext / sanitize</button>
+          <button data-action="files:dl-json">Download Sample JSON</button>
+          <button data-action="files:dl-csv">Download Sample CSV</button>
+          <button data-action="files:pick">Pick File(s)</button>
+        </div>
+      </article>
+
+      <!-- 13. Storage & Cookies -->
+      <article class="card" data-module="storage local session cookies ttl namespace">
+        <div class="card-header">
+          <h2>13. Storage &amp; Cookies</h2>
+          <span class="badge">Utils.storage / cookies</span>
+        </div>
+        <p class="card-desc">Namespaced local/session storage with TTL expiration and cookie utilities.</p>
+        <div class="btn-group">
+          <button data-action="storage:basic">Namespace Set / Get</button>
+          <button data-action="storage:ttl">TTL Expiry (1.2s)</button>
+          <button data-action="storage:session">Session Storage</button>
+          <button data-action="storage:cookies">Cookies Set / Get / Remove</button>
+          <button data-action="storage:clear" class="danger">Clear Demo Namespace</button>
+        </div>
+      </article>
+
+      <!-- 14. IndexedDB -->
+      <article class="card" data-module="idb indexeddb database kv store">
+        <div class="card-header">
+          <h2>14. IndexedDB</h2>
+          <span class="badge">Utils.idb</span>
+        </div>
+        <p class="card-desc">Zero-config KV IndexedDB store and declarative schema database wrapper.</p>
+        <div class="btn-group">
+          <button data-action="idb:kv">KV set / get / keys / remove</button>
+          <button data-action="idb:custom">openDB Custom Store &amp; Index</button>
+        </div>
+      </article>
+
+      <!-- 15. Events -->
+      <article class="card" data-module="events emitter bus delegate custom">
+        <div class="card-header">
+          <h2>15. Events</h2>
+          <span class="badge">Utils.events</span>
+        </div>
+        <p class="card-desc">EventEmitter with wildcards &amp; waitFor, DOM event delegation, and CustomEvents.</p>
+        <div id="delegate-zone" class="sandbox-box">
+          Delegated clicks:
+          <span class="demo-chip" data-chip="Alpha">Alpha</span>
+          <span class="demo-chip" data-chip="Beta">Beta</span>
+          <span class="demo-chip" data-chip="Gamma">Gamma</span>
+        </div>
+        <div class="btn-group">
+          <button data-action="events:bus">Test EventBus &amp; Wildcard</button>
+          <button data-action="events:waitfor">Test waitFor</button>
+          <button data-action="events:dispatch">Dispatch CustomEvent</button>
+        </div>
+      </article>
+
+      <!-- 16. Input -->
+      <article class="card" data-module="input shortcut clipboard form focus outside">
+        <div class="card-header">
+          <h2>16. Input</h2>
+          <span class="badge">Utils.input</span>
+        </div>
+        <p class="card-desc">Shortcuts (<code>Alt+U</code>), key tracker, clipboard, form helpers, focus trap, outside click.</p>
+        <form id="demo-form" class="sandbox-box">
+          <div class="field-row">
+            <input name="username" type="text" value="ada" placeholder="username" />
+            <input name="role" type="text" value="engineer" placeholder="role" />
+          </div>
+          <label style="font-size:0.78rem;display:inline-flex;gap:5px;margin-top:6px;">
+            <input name="active" type="checkbox" checked /> Active
+          </label>
+        </form>
+        <div class="btn-group">
+          <button data-action="input:serialize">serializeForm</button>
+          <button data-action="input:fill">fillForm (Randomize)</button>
+          <button data-action="input:copy">copyText</button>
+          <button data-action="input:shortcut">Toggle Alt+U Shortcut</button>
+          <button data-action="input:trap">Toggle Focus Trap</button>
+        </div>
+      </article>
+
+      <!-- 17. DOM -->
+      <article class="card" data-module="dom create class style viewport wait observer">
+        <div class="card-header">
+          <h2>17. DOM</h2>
+          <span class="badge">Utils.dom</span>
+        </div>
+        <p class="card-desc">Element creation, classes, styles, viewport geometry, MutationObserver, and style injection.</p>
+        <div id="dom-sandbox" class="sandbox-box">DOM Sandbox (empty)</div>
+        <div class="btn-group">
+          <button data-action="dom:create">dom.create</button>
+          <button data-action="dom:toggle">toggleClass</button>
+          <button data-action="dom:geom">rect / isVisible / inViewport</button>
+          <button data-action="dom:wait">waitForElement</button>
+          <button data-action="dom:style">injectStyle</button>
+          <button data-action="dom:empty">dom.empty</button>
+        </div>
+      </article>
+
+      <!-- 18. Navigation -->
+      <article class="card" data-module="nav url params hash history route scroll">
+        <div class="card-header">
+          <h2>18. Navigation</h2>
+          <span class="badge">Utils.nav</span>
+        </div>
+        <p class="card-desc">History state, query/hash sync, SPA route change observer, and scroll helpers.</p>
+        <div class="btn-group">
+          <button data-action="nav:info">Inspect Location</button>
+          <button data-action="nav:params">setParams / getParam / remove</button>
+          <button data-action="nav:hash">setHash / getHash</button>
+          <button data-action="nav:watch">Toggle Route Watcher</button>
+          <button data-action="nav:top">scrollToTop</button>
+        </div>
+      </article>
+
+      <!-- 19. Iframe -->
+      <article class="card" data-module="iframe postmessage rpc bridge autoresize">
+        <div class="card-header">
+          <h2>19. Iframe</h2>
+          <span class="badge">Utils.iframe</span>
+        </div>
+        <p class="card-desc">Sandboxed iframe creation, bidirectional postMessage RPC bridge, and autoResize.</p>
+        <div id="iframe-host" class="sandbox-box">No iframe mounted yet.</div>
+        <div class="btn-group">
+          <button data-action="iframe:embedded">isEmbedded</button>
+          <button data-action="iframe:mount">Inject RPC Iframe</button>
+          <button data-action="iframe:rpc">Call RPC "echo"</button>
+          <button data-action="iframe:destroy" class="danger">Destroy Iframe</button>
+        </div>
+      </article>
+
+      <!-- 20. Libs, Obfuscation & Deobfuscation -->
+      <article class="card" data-module="libs obfuscation deobfuscation js code">
+        <div class="card-header">
+          <h2>20. Libs, Obfuscation &amp; Deobfuscation</h2>
+          <span class="badge">libs / obf / deobf</span>
+        </div>
+        <p class="card-desc">Inspect external library loader, test JS obfuscation, and check lazy-loaded deobfuscation.</p>
+        <div class="field-row">
+          <textarea id="obf-code" rows="2">function greet(name) { return "Hello, " + name + "!"; }</textarea>
+        </div>
+        <div class="btn-group">
+          <button data-action="extra:libs">Inspect Utils.libs</button>
+          <button data-action="extra:obf">Run Obfuscation</button>
+          <button data-action="extra:deobf-inspect">Inspect Deobfuscation</button>
+          <button data-action="extra:deobf-run">Run Deobfuscation (CDN)</button>
+        </div>
+      </article>
+
+    </section>
+
+    <aside class="console-panel" aria-live="polite">
+      <div class="console-head">
+        <span>Live Output Console</span>
+        <span id="bundle-source" style="font-weight:400;color:var(--muted);font-size:0.75rem;"></span>
+      </div>
+      <div id="log"></div>
+    </aside>
+  </main>
+
+  <!-- Load local minified bundle first; fallback to jsDelivr if opened standalone -->
+  <script src="./dist/main.min.js" onerror="window.__LOCAL_LOAD_FAILED__=true"></script>
+  <script>
+    (async function boot() {
+      const logEl = document.getElementById('log');
+      const versionBadge = document.getElementById('version-badge');
+      const scoreBadge = document.getElementById('score-badge');
+      const sourceEl = document.getElementById('bundle-source');
+
+      let passCount = 0;
+      let failCount = 0;
+
+      function updateScore() {
+        scoreBadge.textContent = `${passCount} passed / ${failCount} failed`;
+        scoreBadge.className = 'badge ' + (failCount > 0 ? 'fail' : passCount > 0 ? 'pass' : '');
+      }
+
+      function formatValue(val) {
+        if (typeof val === 'string') return val;
+        try {
+          return JSON.stringify(val, (_, v) => (typeof v === 'bigint' ? v.toString() : v), 2);
+        } catch {
+          return String(val);
+        }
+      }
+
+      function log(title, detail, level = 'info') {
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${level}`;
+        const timeStr = new Date().toLocaleTimeString();
+        const tag = level === 'pass' ? 'PASS' : level === 'fail' ? 'FAIL' : level === 'warn' ? 'WARN' : 'INFO';
+        entry.innerHTML = `<div class="log-meta"><span>[${tag}] ${title}</span><span>${timeStr}</span></div>`;
+        const body = document.createElement('div');
+        body.textContent = formatValue(detail);
+        entry.appendChild(body);
+        logEl.prepend(entry);
+      }
+
+      function assert(cond, msg) {
+        if (!cond) throw new Error(msg || 'Assertion failed');
+      }
+
+      // Fallback to jsDelivr CDN if local ./dist/main.min.js wasn't found
+      if (!window.Utils) {
+  const ts = Date.now();
+  sourceEl.textContent = `Source: jsDelivr CDN fallback (t=${ts})`;
+  await new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = `https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.min.js?t=${ts}`;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Failed to load Utils from local dist/ and jsDelivr CDN.'));
+    document.head.appendChild(s);
+  }).catch((err) => {
+    versionBadge.textContent = 'Load Failed';
+    versionBadge.className = 'badge fail';
+    log('Boot', err.message, 'fail');
+  });
+} else {
+  sourceEl.textContent = 'Source: ./dist/main.min.js';
+      }
+
+      if (!window.Utils) return;
+      const U = window.Utils;
+      versionBadge.textContent = `v${U.version || '3.0.0'}`;
+      versionBadge.className = 'badge pass';
+      log('Loaded', `Utils v${U.version} ready with ${Object.keys(U).length} top-level keys.`, 'pass');
+
+      if (!window.isSecureContext) {
+        log('Context Warning', 'Non-secure context detected (e.g. file://). Web Crypto (crypto.subtle) requires https:// or http://localhost.', 'warn');
+      }
+
+      // Shared stateful demo instances
+      let stopwatch = U.time.stopwatch();
+      let debounceHits = 0;
+      const debouncedFn = U.async.debounce(() => {
+        log('async.debounce', `Fired after rapid clicks (total clicks: ${debounceHits})`, 'pass');
+      }, 350);
+
+      let throttleHits = 0;
+      const throttledFn = U.async.throttle(() => {
+        log('async.throttle', `Executed (total clicks: ${throttleHits})`, 'pass');
+      }, 600);
+
+      let shortcutOff = null;
+      let focusTrapOff = null;
+      let routeWatchOff = null;
+      let activeFrame = null;
+      let activeBridge = null;
+      let lastObfuscated = '';
+
+      // Attach DOM delegation demo once
+      U.events.delegate(document.getElementById('delegate-zone'), 'click', '[data-chip]', (e, el) => {
+        log('events.delegate', `Delegated click caught on chip: "${el.dataset.chip}"`, 'pass');
+      });
+
+      // Action registry
+      const actions = {
+        // 1. Bundle & Config
+        'meta:exports': () => {
+          const keys = Object.keys(U);
+          assert(keys.includes('core') && keys.includes('network') && keys.includes('hashing'), 'Missing core namespaces');
+          return { version: U.version, exportCount: keys.length, exports: keys };
+        },
+        'meta:config': () => {
+          let notified = false;
+          const off = U.onConfigChange(() => { notified = true; });
+          const prev = { ...U.CONFIG };
+          U.updateConfig({ __playgroundProbe: true });
+          off();
+          U.updateConfig({ __playgroundProbe: undefined });
+          return { notified, configKeys: Object.keys(prev) };
+        },
+        // 1. Add CDN fallback for Test ESM Build on standalone GitHub Pages
+'meta:esm': async () => {
+  let mod;
+  try {
+    mod = await import('./dist/main.esm.min.js');
+  } catch {
+    mod = await import(`https://cdn.jsdelivr.net/gh/Cqmbo1/utils@main/dist/main.esm.min.js?t=${Date.now()}`);
+  }
+  const EsmUtils = mod.default ?? mod.Utils;
+  assert(EsmUtils?.version === U.version, 'ESM version mismatch');
+  assert(mod.text?.slugify('ESM Live') === 'esm-live', 'ESM named export check failed');
+  return { esmVersion: EsmUtils.version, namedExports: Object.keys(mod).length };
+},
+
+
+
+        // 2. Text
+        'text:cases': () => {
+          const s = document.getElementById('text-input').value;
+          return {
+            capitalize: U.text.capitalize(s),
+            titleCase: U.text.titleCase(s),
+            camelCase: U.text.camelCase(s),
+            pascalCase: U.text.pascalCase(s),
+            kebabCase: U.text.kebabCase(s),
+            snakeCase: U.text.snakeCase(s),
+            constantCase: U.text.constantCase(s),
+          };
+        },
+        'text:slugify': () => U.text.slugify(document.getElementById('text-input').value),
+        'text:truncate': () => U.text.truncate(document.getElementById('text-input').value, 14, { wordBoundary: true }),
+        'text:html': () => {
+          const raw = '<b>Hello & "Utils"</b>';
+          const escaped = U.text.escapeHtml(raw);
+          assert(U.text.unescapeHtml(escaped) === raw, 'HTML unescape mismatch');
+          return { escaped, stripped: U.text.stripHtml(raw) };
+        },
+// 2. Prevent GitHub Pages / Jekyll Liquid from stripping {{...}}
+'text:template': () => {
+  const tpl = 'Hi {' + '{user.name}}, version {' + '{ver}}!';
+  const out = U.text.template(tpl, { user: { name: 'Dev' }, ver: U.version });
+  assert(out.includes('Dev') && out.includes(U.version), `Template failed: got "${out}"`);
+  return out;
+},
+
+
+        'text:fuzzy': () => ({
+          levenshtein: U.text.levenshtein('kitten', 'sitting'),
+          similarity: Number(U.text.similarity('kitten', 'sitting').toFixed(4)),
+          occurrences: U.text.countOccurrences('banana', 'na'),
+        }),
+        'text:mask': () => ({
+          masked: U.text.mask('4111111111114242', { visibleStart: 0, visibleEnd: 4 }),
+          random: U.text.randomString(14, { secure: true }),
+        }),
+        'text:indent': () => {
+          const dedented = U.text.dedent('    line 1\n    line 2');
+          return { dedented, indented: U.text.indent(dedented, 2) };
+        },
+
+        // 3. Encode
+        'encode:base64': () => {
+          const s = document.getElementById('encode-input').value;
+          const enc = U.encode.base64Encode(s);
+          const dec = U.encode.base64Decode(enc);
+          assert(dec === s, 'Base64 mismatch');
+          return { encoded: enc, decoded: dec };
+        },
+        'encode:base64url': () => {
+          const s = document.getElementById('encode-input').value;
+          const enc = U.encode.base64UrlEncode(s);
+          const dec = U.encode.base64UrlDecode(enc);
+          assert(dec === s, 'Base64URL mismatch');
+          return { encoded: enc, decoded: dec };
+        },
+        'encode:hex': () => {
+          const s = document.getElementById('encode-input').value;
+          const enc = U.encode.hexEncode(s);
+          const dec = U.encode.hexDecode(enc);
+          assert(dec === s, 'Hex mismatch');
+          return { encoded: enc, decoded: dec };
+        },
+        'encode:utf8': () => {
+          const s = document.getElementById('encode-input').value;
+          const bytes = U.encode.utf8Encode(s);
+          assert(U.encode.utf8Decode(bytes) === s, 'UTF-8 mismatch');
+          return { byteLength: bytes.length, bytes: Array.from(bytes.slice(0, 16)) };
+        },
+        'encode:query': () => {
+          const qs = U.encode.queryEncode({ q: 'utils', tags: ['js', 'v3'] });
+          return { queryString: qs, decoded: U.encode.queryDecode(qs) };
+        },
+        'encode:jwt': () => {
+          const sample =
+            U.encode.base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })) + '.' +
+            U.encode.base64UrlEncode(JSON.stringify({ sub: 'user_42', role: 'admin' })) + '.demo_sig';
+          return U.encode.jwtDecode(sample);
+        },
+        'encode:json': () => {
+          const circ = { name: 'cycle' };
+          circ.self = circ;
+          return {
+            safeParseFallback: U.encode.jsonSafeParse('{broken', { ok: false }),
+            safeStringify: U.encode.jsonSafeStringify(circ),
+          };
+        },
+
+        // 4. Crypto & Hashing
+        'crypto:aes': async () => {
+          if (!crypto?.subtle) throw new Error('crypto.subtle requires HTTPS or localhost');
+          const msg = document.getElementById('crypto-msg').value;
+          const pass = document.getElementById('crypto-pass').value;
+          const cipher = await U.crypto.encrypt(msg, pass);
+          const plain = await U.crypto.decrypt(cipher, pass);
+          assert(plain === msg, 'AES decrypt mismatch');
+          return { encryptedPreview: typeof cipher === 'string' ? cipher.slice(0, 64) + '...' : cipher, decrypted: plain };
+        },
+        'hashing:sha256': async () => {
+          if (!crypto?.subtle) throw new Error('crypto.subtle requires HTTPS or localhost');
+          const msg = document.getElementById('crypto-msg').value;
+          const digest = await U.hashing.sha256(msg);
+          const ok = await U.hashing.verify(msg, digest);
+          assert(ok === true && digest.length === 64, 'SHA-256 verify failed');
+          return { sha256: digest, verified: ok, compare: U.hashing.compare(digest, digest) };
+        },
+        'hashing:sha512': async () => {
+          if (!crypto?.subtle) throw new Error('crypto.subtle requires HTTPS or localhost');
+          const msg = document.getElementById('crypto-msg').value;
+          const digest = await U.hashing.sha512(msg);
+          assert(digest.length === 128, 'SHA-512 length mismatch');
+          return { sha512: digest };
+        },
+        'hashing:hmac': async () => {
+          if (!crypto?.subtle) throw new Error('crypto.subtle requires HTTPS or localhost');
+          const msg = document.getElementById('crypto-msg').value;
+          const key = document.getElementById('crypto-pass').value;
+          const sig = await U.hashing.hmac(msg, key);
+          return { hmac: sig };
+        },
+        'crypto:random': () => ({
+          uuid: U.crypto.uuid(),
+          randomId: U.crypto.randomId(16),
+          randomInt: U.crypto.randomNumber(1, 1000, { integer: true, secure: true }),
+        }),
+
+        // 5. Time
+        'time:format': () => ({
+          now: U.time.now(),
+          unix: U.time.unix(),
+          formatted: U.time.format(Date.now(), 'dddd, MMM DD YYYY HH:mm:ss A (Z)'),
+          iso: U.time.iso(),
+        }),
+        'time:math': () => {
+          const base = new Date('2026-12-01T00:00:00Z');
+          const plus10 = U.time.add(base, 10, 'days');
+          const minus2 = U.time.subtract(plus10, 2, 'days');
+          return {
+            plus10: plus10.toISOString(),
+            diffDays: U.time.diff(minus2, base, 'days'),
+          };
+        },
+        'time:bounds': () => {
+          const now = Date.now();
+          const start = U.time.startOf(now, 'day');
+          const end = U.time.endOf(now, 'day');
+          return {
+            startOfDay: U.time.format(start),
+            endOfDay: U.time.format(end),
+            isBetween: U.time.isBetween(now, start, end),
+            isSameDay: U.time.isSameDay(start, end),
+          };
+        },
+        'time:relative': () => ({
+          past: U.time.relative(Date.now() - 180_000),
+          future: U.time.relative(Date.now() + 7_200_000),
+        }),
+        'time:duration': () => {
+          const ms = U.time.parseDuration('2h 15m 30s');
+          assert(ms === 8_130_000, 'parseDuration mismatch');
+          return { parsedMs: ms, formatted: U.time.formatDuration(ms) };
+        },
+        'time:sw-lap': () => stopwatch.lap(),
+        'time:sw-reset': () => {
+          stopwatch.reset();
+          return 'Stopwatch reset to 0ms';
+        },
+
+        // 6. Math
+        'math:interp': () => ({
+          clamp: U.math.clamp(150, 0, 100),
+          lerp: U.math.lerp(10, 20, 0.25),
+          remap: U.math.remap(5, 0, 10, 0, 100),
+        }),
+        'math:stats': () => {
+          const data = [2, 4, 4, 4, 5, 5, 7, 9];
+          return {
+            sum: U.math.sum(data),
+            mean: U.math.mean(data),
+            median: U.math.median(data),
+            variance: U.math.variance(data),
+            stdDev: U.math.stdDev(data),
+            p90: U.math.percentile(data, 90),
+          };
+        },
+        'math:numtheory': () => ({
+          gcd: U.math.gcd(48, 18),
+          lcm: U.math.lcm(12, 18),
+          factorial6: U.math.factorial(6),
+          isPrime97: U.math.isPrime(97),
+          isPrime99: U.math.isPrime(99),
+        }),
+        'math:geom': () => ({
+          deg180ToRad: U.math.round(U.math.degToRad(180), 4),
+          distance345: U.math.distance(0, 0, 3, 4),
+          toPercent: U.math.toPercent(3, 8, 1),
+        }),
+
+        // 7. Regex
+        'regex:validate': () => {
+          const v = document.getElementById('regex-input').value;
+          return {
+            value: v,
+            isEmail: U.regex.isEmail(v),
+            isUrl: U.regex.isUrl(v),
+            isUuid: U.regex.isUuid(v),
+            isHexColor: U.regex.isHexColor(v),
+            isIpv4: U.regex.isIpv4(v),
+            isSemver: U.regex.isSemver(v),
+            isSlug: U.regex.isSlug(v),
+          };
+        },
+        'regex:presets': () => {
+          const res = {
+            email: U.regex.isEmail('ada@example.com'),
+            url: U.regex.isUrl('https://github.com/Cqmbo1/utils'),
+            semver: U.regex.isSemver('3.0.0'),
+            ipv4: U.regex.isIpv4('192.168.1.1'),
+            hexColor: U.regex.isHexColor('#38bdf8'),
+          };
+          assert(Object.values(res).every(Boolean), 'Validator preset failed');
+          return res;
+        },
+        'regex:extract': () => ({
+          allNums: U.regex.extractAll('v1.2 build 420', /\d+/g),
+          groups: U.regex.extractGroups('v1.2 v3.4', /v(?<major>\d+)\.(?<minor>\d+)/g),
+        }),
+        'regex:matcher': () => {
+          const m = U.regex.createMatcher('[a-z]+', 'gi');
+          return {
+            matches: m.all('Foo 123 Bar'),
+            replaced: U.regex.replaceAll('a-b-c', '-', '_'),
+          };
+        },
+
+        // 8. Collection
+        'col:arrays': () => ({
+          unique: U.collection.unique([1, 2, 2, 3, 1]),
+          chunk: U.collection.chunk([1, 2, 3, 4, 5], 2),
+          groupBy: U.collection.groupBy([{ t: 'a', v: 1 }, { t: 'b', v: 2 }, { t: 'a', v: 3 }], 't'),
+          shuffle: U.collection.shuffle([1, 2, 3, 4, 5]),
+        }),
+        'col:deep': () => {
+          const orig = { a: { b: [1, 2] } };
+          const copy = U.collection.deepClone(orig);
+          assert(copy !== orig && U.collection.deepEqual(orig, copy), 'deepClone/deepEqual failed');
+          return {
+            deepEqual: true,
+            deepMerge: U.collection.deepMerge({ a: { x: 1 } }, { a: { y: 2 }, z: 3 }),
+          };
+        },
+        'col:paths': () => {
+          const obj = { user: { profile: { name: 'Ada' } } };
+          U.collection.setPath(obj, 'user.profile.role', 'admin');
+          return {
+            name: U.collection.getPath(obj, 'user.profile.name'),
+            role: U.collection.getPath(obj, 'user.profile.role'),
+          };
+        },
+        'col:pick': () => ({
+          pick: U.collection.pick({ a: 1, b: 2, c: 3 }, ['a', 'c']),
+          omit: U.collection.omit({ a: 1, b: 2, c: 3 }, ['b']),
+        }),
+
+        // 9. Logic
+        'logic:inspect': () => Object.keys(U.logic || {}),
+        'logic:pipe': () => {
+          const out = {};
+          if (typeof U.logic?.pipe === 'function') {
+            out.pipe = U.logic.pipe((x) => x + 2, (x) => x * 10)(3);
+            assert(out.pipe === 50, 'pipe failed');
+          }
+          if (typeof U.logic?.compose === 'function') {
+            out.compose = U.logic.compose((x) => x + 2, (x) => x * 10)(3);
+            assert(out.compose === 32, 'compose failed');
+          }
+          return out;
+        },
+        'logic:match': () => {
+          const keys = Object.keys(U.logic || {});
+          const sample = { available: keys };
+          if (typeof U.logic?.match === 'function') {
+            sample.matchNote = 'match() present';
+          }
+          return sample;
+        },
+
+        // 10. Async
+        'async:sleep': async () => {
+          const t0 = performance.now();
+          await U.async.sleep(300);
+          const elapsed = Math.round(performance.now() - t0);
+          assert(elapsed >= 250, 'sleep returned too early');
+          return { waitedMs: elapsed };
+        },
+        'async:debounce': () => {
+          debounceHits++;
+          debouncedFn();
+          return `Queued debounced call #${debounceHits} (wait 350ms after last click)`;
+        },
+        'async:throttle': () => {
+          throttleHits++;
+          throttledFn();
+          return `Triggered throttle click #${throttleHits}`;
+        },
+        'async:timeout': async () => {
+          let timedOut = false;
+          try {
+            await U.async.withTimeout(U.async.sleep(200), 40);
+          } catch {
+            timedOut = true;
+          }
+          assert(timedOut, 'withTimeout should have rejected');
+          return { timedOut };
+        },
+        'async:retry': async () => {
+          let tries = 0;
+          const result = await U.async.retry(async () => {
+            tries++;
+            if (tries < 3) throw new Error(`Transient error #${tries}`);
+            return `Succeeded on attempt ${tries}`;
+          }, { attempts: 4, delay: 30, backoff: 1 });
+          assert(tries === 3, 'Expected 3 attempts');
+          return result;
+        },
+        'async:pool': async () => {
+          const out = await U.async.pool([1, 2, 3, 4], async (n) => {
+            await U.async.sleep(30);
+            return n * n;
+          }, 2);
+          assert(JSON.stringify(out) === '[1,4,9,16]', 'pool output mismatch');
+          return out;
+        },
+
+        // 11. Network
+        'net:status': () => ({
+          ok200: U.network.httpStatus.isSuccess(200),
+          desc429: U.network.httpStatus.describe(429),
+          retryable503: U.network.httpStatus.isRetryable(503),
+          category404: U.network.httpStatus.getCategory(404),
+        }),
+        'net:url': () => ({
+          joined: U.network.url.join('https://api.example.com/', '/v1/', 'users'),
+          setParams: U.network.url.setParams('/items?a=1', { b: 2, tag: ['x', 'y'] }),
+          removed: U.network.url.removeParams('/items?a=1&b=2', ['a']),
+          parsed: U.network.url.parse('https://example.com:8080/path?foo=bar#top'),
+        }),
+        // 3. Match query strings appended by FetchBuilder.query()
+'net:mock': async () => {
+  const ic = U.network.createNetworkInterceptor({ fetch: true });
+  ic.mock(/\/__demo\/ping(\?|$)/, { ok: true, engine: 'FetchBuilder' }, { status: 200 });
+  ic.enable();
+  try {
+    const data = await U.network.fetchBuilder('/__demo/ping')
+      .query({ v: 3 })
+      .header('X-Demo', 'true')
+      .asJson();
+    assert(data.ok === true, 'Mock fetch failed');
+    return data;
+  } finally {
+    ic.disable();
+  }
+},
+
+        'net:client': async () => {
+          const ic = U.network.createNetworkInterceptor({ fetch: true });
+          ic.mock(/\/__demo\/users$/, (ctx) => ({
+            method: ctx.method,
+            header: ctx.init.headers.get('X-Client'),
+            body: JSON.parse(ctx.init.body),
+          }));
+          ic.enable();
+          try {
+            const client = U.network.createHttpClient({ baseURL: 'https://demo.local/__demo' });
+            client.useRequest((ctx) => {
+              ctx.init.headers.set('X-Client', 'Playground');
+              return ctx;
+            });
+            return await client.post('/users', { name: 'Ada' });
+          } finally {
+            ic.disable();
+          }
+        },
+        'net:error': async () => {
+          const ic = U.network.createNetworkInterceptor({ fetch: true });
+          ic.mock(/\/__demo\/missing$/, { error: 'Not Found' }, { status: 404 });
+          ic.enable();
+          try {
+            await U.network.fetchJson('/__demo/missing');
+            throw new Error('Expected HttpError');
+          } catch (err) {
+            assert(err instanceof U.network.HttpError && err.status === 404, 'Did not throw HttpError 404');
+            return { name: err.name, status: err.status, data: err.data };
+          } finally {
+            ic.disable();
+          }
+        },
+
+        // 12. Files & CSV
+        'files:csv': () => {
+          const csv = 'name,score\n"Ada, L.",99\nAlan,95';
+          const parsed = U.files.parseCsv(csv);
+          const rebuilt = U.files.toCsv(parsed);
+          assert(parsed.length === 2 && parsed[0].name === 'Ada, L.', 'CSV parse failed');
+          return { parsed, rebuilt };
+        },
+        'files:blob': async () => {
+          const blob = U.files.base64ToBlob(U.encode.base64Encode('Hello Blob'), 'text/plain');
+          const b64 = await U.files.blobToBase64(blob);
+          const dataUrl = await U.files.readAsDataURL(blob);
+          const fromDataUrl = U.files.dataUrlToBlob(dataUrl);
+          const text = await U.files.readAsText(fromDataUrl);
+          assert(text === 'Hello Blob', 'Blob round-trip failed');
+          return { b64, text, dataUrlPrefix: dataUrl.slice(0, 40) + '...' };
+        },
+        'files:meta': () => ({
+          bytes: U.files.formatBytes(1_536_000),
+          ext: U.files.getExtension('bundle.min.js'),
+          stripped: U.files.stripExtension('folder/bundle.min.js'),
+          sanitized: U.files.sanitizeFilename('report:2026?.csv'),
+        }),
+        'files:dl-json': () => {
+          U.files.downloadJson({ exportedAt: U.time.iso(), version: U.version }, 'utils-demo.json');
+          return 'Triggered download: utils-demo.json';
+        },
+        'files:dl-csv': () => {
+          U.files.downloadCsv([{ name: 'Ada', score: 99 }, { name: 'Alan', score: 95 }], 'utils-demo.csv');
+          return 'Triggered download: utils-demo.csv';
+        },
+        'files:pick': async () => {
+          const picked = await U.files.pickFiles({ multiple: true });
+          return picked.map((f) => ({ name: f.name, size: U.files.formatBytes(f.size), type: f.type }));
+        },
+
+        // 13. Storage & Cookies
+        'storage:basic': () => {
+          const ns = U.storage.createNamespace('__playground__');
+          ns.set('theme', { mode: 'dark', ts: Date.now() });
+          const val = ns.get('theme');
+          assert(val.mode === 'dark', 'Namespace storage failed');
+          return { keys: ns.keys(), value: val };
+        },
+        'storage:ttl': async () => {
+          const ns = U.storage.createNamespace('__playground__');
+          ns.set('ephemeral', 'alive', { ttl: 1200 });
+          const before = ns.get('ephemeral');
+          await U.async.sleep(1300);
+          const after = ns.get('ephemeral', 'expired');
+          assert(before === 'alive' && after === 'expired', 'TTL expiry failed');
+          return { before, after };
+        },
+        'storage:session': () => {
+          U.storage.session.set('__pg_session__', { ok: true });
+          const val = U.storage.session.get('__pg_session__');
+          U.storage.session.remove('__pg_session__');
+          return val;
+        },
+        'storage:cookies': () => {
+          U.cookies.set('__pg_cookie__', 'yes', { maxAge: 60 });
+          const val = U.cookies.get('__pg_cookie__');
+          U.cookies.remove('__pg_cookie__');
+          return { readBack: val, note: val === null ? 'Cookies disabled on file:// origin' : 'Cookie verified' };
+        },
+        'storage:clear': () => {
+          U.storage.createNamespace('__playground__').clear();
+          return 'Cleared __playground__ namespace';
+        },
+
+        // 14. IndexedDB
+        'idb:kv': async () => {
+          await U.idb.set('__pg_key__', { ok: true, at: Date.now() });
+          const val = await U.idb.get('__pg_key__');
+          const keys = await U.idb.keys();
+          await U.idb.remove('__pg_key__');
+          assert(val?.ok === true, 'idb KV failed');
+          return { stored: val, hadKey: keys.includes('__pg_key__') };
+        },
+        'idb:custom': async () => {
+          const dbName = '__utils_playground_db__';
+          const db = await U.idb.openDB(dbName, 1, [
+            { name: 'items', keyPath: 'id', autoIncrement: true, indexes: [{ name: 'tag' }] },
+          ]);
+          await db.store('items').clear();
+          await db.store('items').add({ tag: 'demo', label: 'First item' });
+          const found = await db.store('items').getByIndex('tag', 'demo');
+          const count = await db.store('items').count();
+          db.close();
+          await U.idb.deleteDB(dbName);
+          assert(found?.label === 'First item' && count === 1, 'Custom IDB store failed');
+          return { count, found };
+        },
+
+        // 15. Events
+
+// 4. Account for wildcard '*' catching the second 'once-ev' emit (5 total events)
+'events:bus': () => {
+  const bus = U.events.createEventBus();
+  const seen = [];
+  bus.on('ping', (v) => seen.push(`ping:${v}`));
+  bus.on('*', (name, v) => seen.push(`*:${name}:${v}`));
+  bus.once('once-ev', (v) => seen.push(`once:${v}`));
+  bus.emit('ping', 1);
+  bus.emit('once-ev', 'a');
+  bus.emit('once-ev', 'b');
+  assert(
+    seen.length === 5 && seen.filter((x) => x.startsWith('once:')).length === 1,
+    `EventBus mismatch: ${JSON.stringify(seen)}`
+  );
+  return seen;
+},
+        'events:waitfor': async () => {
+          const bus = U.events.createEventBus();
+          setTimeout(() => bus.emit('ready', { ok: true }), 80);
+          return await bus.waitFor('ready', { timeout: 1000 });
+        },
+        'events:dispatch': () => {
+          let received = null;
+          const el = document.getElementById('delegate-zone');
+          const off = U.events.once(el, 'utils:custom', (e) => { received = e.detail; });
+          U.events.dispatch(el, 'utils:custom', { source: 'playground' });
+          off();
+          assert(received?.source === 'playground', 'CustomEvent dispatch failed');
+          return received;
+        },
+
+        // 16. Input
+        'input:serialize': () => U.input.serializeForm(document.getElementById('demo-form')),
+        'input:fill': () => {
+          const form = document.getElementById('demo-form');
+          U.input.fillForm(form, {
+            username: 'user_' + U.crypto.randomId(4),
+            role: 'tester',
+            active: Math.random() > 0.5,
+          });
+          return U.input.serializeForm(form);
+        },
+        'input:copy': async () => {
+          const ok = await U.input.copyText(`Utils v${U.version} clipboard test`);
+          return { copied: ok };
+        },
+        'input:shortcut': () => {
+          if (shortcutOff) {
+            shortcutOff();
+            shortcutOff = null;
+            return 'Disabled Alt+U shortcut';
+          }
+          shortcutOff = U.input.onShortcut('alt+u', () => {
+            log('input.onShortcut', 'Alt+U shortcut pressed!', 'pass');
+          }, { ignoreInputs: false });
+          return 'Enabled Alt+U shortcut — press Alt+U anywhere to test!';
+        },
+        'input:trap': () => {
+          const form = document.getElementById('demo-form');
+          if (focusTrapOff) {
+            focusTrapOff();
+            focusTrapOff = null;
+            return 'Disabled focus trap on demo form';
+          }
+          focusTrapOff = U.input.trapFocus(form);
+          form.querySelector('input')?.focus();
+          return 'Focus trapped inside demo form (press Tab to cycle; click again to release)';
+        },
+
+        // 17. DOM
+        'dom:create': () => {
+          const box = document.getElementById('dom-sandbox');
+          U.dom.empty(box);
+          const item = U.dom.create(
+            'div',
+            { id: 'dom-demo-node', class: ['demo-chip'], dataset: { created: 'yes' } },
+            'Created via dom.create()'
+          );
+          box.appendChild(item);
+          return { id: item.id, dataset: { ...item.dataset } };
+        },
+        'dom:toggle': () => {
+          const box = document.getElementById('dom-sandbox');
+          const active = U.dom.toggleClass(box, 'demo-highlight');
+          return { highlighted: active };
+        },
+        'dom:geom': () => {
+          const box = document.getElementById('dom-sandbox');
+          const r = U.dom.rect(box);
+          return {
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+            isVisible: U.dom.isVisible(box),
+            inViewport: U.dom.inViewport(box),
+          };
+        },
+        'dom:wait': async () => {
+          const box = document.getElementById('dom-sandbox');
+          setTimeout(() => {
+            box.appendChild(U.dom.create('span', { class: 'late-node', text: ' [late node arrived]' }));
+          }, 120);
+          const found = await U.dom.waitForElement('.late-node', { root: box, timeout: 1500 });
+          return { foundText: found.textContent.trim() };
+        },
+        'dom:style': () => {
+          const styleEl = U.dom.injectStyle('#dom-sandbox { border-color: #38bdf8; }', { id: 'pg-injected-style' });
+          return { styleId: styleEl.id, injected: true };
+        },
+        'dom:empty': () => {
+          U.dom.empty(document.getElementById('dom-sandbox'));
+          return 'DOM sandbox emptied';
+        },
+
+        // 18. Navigation
+        'nav:info': () => ({
+          href: U.nav.href(),
+          origin: U.nav.origin(),
+          pathname: U.nav.pathname(),
+          params: U.nav.getParams(),
+          hash: U.nav.getHash(),
+          scroll: U.nav.getScroll(),
+        }),
+        'nav:params': () => {
+          U.nav.setParams({ demo: 'utils3' }, { replace: true });
+          const val = U.nav.getParam('demo');
+          U.nav.removeParams(['demo'], { replace: true });
+          assert(val === 'utils3', 'nav param sync failed');
+          return { setAndRead: val, cleanedUp: U.nav.getParam('demo') === null };
+        },
+        'nav:hash': () => {
+          U.nav.setHash('demo-section', { replace: true });
+          const h = U.nav.getHash();
+          U.nav.setHash('', { replace: true });
+          assert(h === 'demo-section', 'nav hash sync failed');
+          return { hash: h };
+        },
+        'nav:watch': () => {
+          if (routeWatchOff) {
+            routeWatchOff();
+            routeWatchOff = null;
+            return 'Stopped route watcher';
+          }
+          routeWatchOff = U.nav.onRouteChange((info) => log('nav.onRouteChange', info, 'pass'));
+          return 'Route watcher active (click setParams or setHash to trigger)';
+        },
+        'nav:top': () => {
+          U.nav.scrollToTop('smooth');
+          return 'Scrolled to top';
+        },
+
+        // 19. Iframe
+        'iframe:embedded': () => ({ isEmbedded: U.iframe.isEmbedded() }),
+        'iframe:mount': async () => {
+          const host = document.getElementById('iframe-host');
+          if (activeBridge) activeBridge.destroy();
+          if (activeFrame) U.iframe.destroy(activeFrame);
+          U.dom.empty(host);
+
+          const srcdoc = [
+            '<!doctype html><html><body style="margin:0;padding:8px;font:12px monospace;background:#0f172a;color:#bae6fd;">',
+            '<div id="status">Iframe RPC ready</div>',
+            '<script>',
+            'window.addEventListener("message", function (e) {',
+            '  var m = e.data;',
+            '  if (!m || !m.__cqmbo_iframe_rpc__ || m.kind !== "request") return;',
+            '  document.getElementById("status").textContent = "Handled RPC: " + m.method;',
+            '  e.source.postMessage({ __cqmbo_iframe_rpc__: true, kind: "response", id: m.id, result: { echoed: m.payload, from: "iframe" } }, "*");',
+            '});',
+            '<\/script></body></html>',
+          ].join('');
+
+          activeFrame = await U.iframe.inject(host, {
+            srcdoc,
+            sandbox: ['allow-scripts'],
+            styles: { height: '46px', borderRadius: '6px' },
+          });
+          activeBridge = U.iframe.createBridge(activeFrame, { origin: '*' });
+          return 'Sandboxed RPC iframe mounted';
+        },
+        'iframe:rpc': async () => {
+          if (!activeBridge) await actions['iframe:mount']();
+          const res = await activeBridge.call('echo', { hello: 'from parent', ts: Date.now() }, { timeout: 2000 });
+          assert(res?.from === 'iframe', 'Iframe RPC response mismatch');
+          return res;
+        },
+        'iframe:destroy': () => {
+          if (activeBridge) { activeBridge.destroy(); activeBridge = null; }
+          if (activeFrame) { U.iframe.destroy(activeFrame); activeFrame = null; }
+          document.getElementById('iframe-host').textContent = 'Iframe destroyed.';
+          return 'Iframe destroyed';
+        },
+
+        // 20. Libs, Obfuscation & Deobfuscation
+        'extra:libs': () => ({
+          type: typeof U.libs,
+          methods: Object.keys(U.libs || {}),
+        }),
+        'extra:obf': async () => {
+          const code = document.getElementById('obf-code').value;
+          const obf = U.obfuscation || {};
+          const keys = Object.keys(obf);
+          const fn = obf.obfuscate || obf.encode || obf.transform || keys.map((k) => obf[k]).find((v) => typeof v === 'function');
+          if (!fn) return { methods: keys, note: 'No callable obfuscation function found' };
+          const result = await fn(code);
+          lastObfuscated = typeof result === 'string' ? result : (result?.code || JSON.stringify(result));
+          return { methods: keys, outputPreview: lastObfuscated.slice(0, 240) };
+        },
+        'extra:deobf-inspect': () => ({
+          type: typeof U.deobfuscation,
+          methods: Object.keys(U.deobfuscation || {}),
+        }),
+        'extra:deobf-run': async () => {
+          const deobf = U.deobfuscation || {};
+          const keys = Object.keys(deobf);
+          const fn = deobf.deobfuscate || deobf.decode || deobf.run || keys.map((k) => deobf[k]).find((v) => typeof v === 'function');
+          if (!fn) return { methods: keys, note: 'No callable deobfuscation function found' };
+          const input = lastObfuscated || document.getElementById('obf-code').value;
+          const res = await fn(input);
+          return { preview: String(typeof res === 'string' ? res : JSON.stringify(res)).slice(0, 240) };
+        },
+      };
+
+      async function runAction(name) {
+        const fn = actions[name];
+        if (!fn) return;
+        try {
+          const res = await fn();
+          passCount++;
+          updateScore();
+          log(name, res, 'pass');
+          return true;
+        } catch (err) {
+          failCount++;
+          updateScore();
+          log(name, err?.stack || err?.message || String(err), 'fail');
+          return false;
+        }
+      }
+
+      // Wire all card buttons
+      document.getElementById('cards-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        runAction(btn.dataset.action);
+      });
+
+      // Header buttons
+      document.getElementById('btn-clear-log').addEventListener('click', () => {
+        logEl.innerHTML = '';
+        passCount = 0;
+        failCount = 0;
+        updateScore();
+      });
+
+      document.getElementById('btn-test-esm').addEventListener('click', () => runAction('meta:esm'));
+
+      // Module search filter
+      document.getElementById('filter-input').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        for (const card of document.querySelectorAll('.card')) {
+          const haystack = (card.dataset.module + ' ' + card.textContent).toLowerCase();
+          card.classList.toggle('hidden', q.length > 0 && !haystack.includes(q));
+        }
+      });
+
+      // Automated non-interactive suite
+      const automatedSuite = [
+        'meta:exports', 'meta:config',
+        'text:cases', 'text:slugify', 'text:truncate', 'text:html', 'text:template', 'text:fuzzy', 'text:mask', 'text:indent',
+        'encode:base64', 'encode:base64url', 'encode:hex', 'encode:utf8', 'encode:query', 'encode:jwt', 'encode:json',
+        ...(window.isSecureContext ? ['crypto:aes', 'hashing:sha256', 'hashing:sha512', 'hashing:hmac'] : []),
+        'crypto:random',
+        'time:format', 'time:math', 'time:bounds', 'time:relative', 'time:duration',
+        'math:interp', 'math:stats', 'math:numtheory', 'math:geom',
+        'regex:presets', 'regex:extract', 'regex:matcher',
+        'col:arrays', 'col:deep', 'col:paths', 'col:pick',
+        'logic:inspect', 'logic:pipe',
+        'async:sleep', 'async:timeout', 'async:retry', 'async:pool',
+        'net:status', 'net:url', 'net:mock', 'net:client', 'net:error',
+        'files:csv', 'files:blob', 'files:meta',
+        'storage:basic', 'storage:session', 'storage:cookies', 'storage:clear',
+        'idb:kv', 'idb:custom',
+        'events:bus', 'events:waitfor', 'events:dispatch',
+        'input:serialize',
+        'dom:create', 'dom:toggle', 'dom:geom', 'dom:wait', 'dom:style', 'dom:empty',
+        'nav:info', 'nav:params', 'nav:hash',
+        'iframe:embedded', 'iframe:rpc', 'iframe:destroy',
+        'extra:libs', 'extra:obf', 'extra:deobf-inspect',
+      ];
+
+      document.getElementById('btn-run-all').addEventListener('click', async () => {
+        logEl.innerHTML = '';
+        passCount = 0;
+        failCount = 0;
+        updateScore();
+        log('Suite', `Running ${automatedSuite.length} automated checks...`, 'info');
+        for (const name of automatedSuite) {
+          await runAction(name);
+        }
+        log('Suite Complete', `${passCount} passed, ${failCount} failed.`, failCount === 0 ? 'pass' : 'fail');
+      });
+    })();
+  </script>
+</body>
+</html>
